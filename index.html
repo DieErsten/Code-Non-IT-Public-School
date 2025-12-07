@@ -1,0 +1,2358 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Code Non IT Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- React + ReactDOM + Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-soft: #6366f1;
+      --primary-dark: #312e81;
+      --accent: #f97316;
+      --accent-soft: #fed7aa;
+      --bg: #0f172a;
+      --bg-elevated: #020617;
+      --bg-card: #020617;
+      --border: #1e293b;
+      --border-soft: #334155;
+      --text: #e5e7eb;
+      --text-soft: #9ca3af;
+      --danger: #f87171;
+      --success: #22c55e;
+      --glass: rgba(15, 23, 42, 0.85);
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.7);
+      --radius-lg: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #1e293b, #020617 55%);
+      color: var(--text);
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .app-root { min-height: 100vh; display: flex; flex-direction: column; }
+    .container { width: 92%; max-width: 1120px; margin: 0 auto; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(18px);
+      background: radial-gradient(circle at top left, rgba(15,23,42,0.95), rgba(15,23,42,0.92));
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 0.7rem; }
+    .logo-img {
+      height: 40px;
+      width: auto;
+      border-radius: 999px;
+      box-shadow: 0 0 0 2px rgba(148,163,184,0.4);
+      object-fit: cover;
+    }
+    .logo-text-main {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .logo-text-sub {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--accent-soft);
+      letter-spacing: 0.16em;
+    }
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.9rem;
+    }
+    .topbar-nav a {
+      color: var(--text-soft);
+      cursor: pointer;
+      position: relative;
+      padding-bottom: 2px;
+    }
+    .topbar-nav a::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: 0;
+      width: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .topbar-nav a:hover {
+      color: #e2e8f0;
+      text-decoration: none;
+    }
+    .topbar-nav a:hover::after { width: 100%; }
+
+    .badge-role {
+      font-size: 0.75rem;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      color: var(--text-soft);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.48rem 1.2rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.18s ease-out;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: radial-gradient(circle at top left, var(--accent), var(--primary));
+      color: #0b1120;
+      font-weight: 600;
+      box-shadow: 0 12px 25px rgba(15, 23, 42, 0.65);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.85);
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border-soft);
+      color: var(--text-soft);
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent-soft);
+      background: rgba(15,23,42,0.7);
+    }
+    .btn-outline {
+      background: transparent;
+      border-color: var(--accent);
+      color: var(--accent-soft);
+    }
+    .btn-outline:hover { background: rgba(248,250,252,0.06); }
+    .btn-full { width: 100%; }
+
+    .ticker-shell {
+      background: linear-gradient(90deg, rgba(37,99,235,0.35), rgba(248,113,113,0.4));
+      border-bottom: 1px solid rgba(15,23,42,0.7);
+      overflow: hidden;
+      white-space: nowrap;
+      height: 32px;
+      display: flex;
+      align-items: center;
+    }
+    .ticker-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 2rem;
+      animation: ticker-scroll 28s linear infinite;
+      padding-left: 100%;
+    }
+    .ticker-item {
+      font-size: 0.78rem;
+      color: #f9fafb;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .ticker-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #facc15;
+      box-shadow: 0 0 0 4px rgba(250,204,21,0.18);
+    }
+    @keyframes ticker-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .hero {
+      padding: 4.5rem 0 3.5rem;
+      background: radial-gradient(circle at top left, #1d4ed8, #020617 55%);
+    }
+    .hero-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.4fr);
+      gap: 2rem;
+      align-items: center;
+    }
+    .hero-title {
+      font-size: clamp(2.3rem, 3vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .hero-highlight {
+      background: linear-gradient(120deg, #e5e7eb, #f97316);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      color: var(--text-soft);
+      max-width: 500px;
+      margin: 1rem 0 1.5rem;
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+    .pill {
+      padding: 0.18rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      font-size: 0.75rem;
+      color: #cbd5f5;
+    }
+    .hero-card {
+      background: radial-gradient(circle at top left, rgba(248,250,252,0.08), rgba(15,23,42,0.95));
+      border-radius: 1.4rem;
+      padding: 1.4rem 1.6rem;
+      border: 1px solid rgba(148,163,184,0.4);
+      box-shadow: var(--shadow-soft);
+    }
+    .hero-card-title {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-soft);
+      margin-bottom: 0.4rem;
+    }
+    .hero-stat-row { display: flex; justify-content: space-between; margin-top: 0.8rem; }
+    .hero-stat { text-align: center; flex: 1; }
+    .hero-stat h3 { margin: 0; font-size: 1.4rem; }
+    .hero-stat p { margin: 0.1rem 0 0; font-size: 0.75rem; color: var(--text-soft); }
+
+    .section { padding: 3rem 0; }
+    .section-muted {
+      background: radial-gradient(circle at top left, #020617, #020617 60%);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .section-header-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+    .section-eyebrow {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent-soft);
+      margin-bottom: 0.2rem;
+    }
+    .section-title { font-size: 1.4rem; margin: 0; }
+    .section-sub {
+      margin: 0.2rem 0 0;
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      max-width: 440px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--glass);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem 1.4rem;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 14px 50px rgba(15, 23, 42, 0.75);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease-out, box-shadow 0.18s ease-out, border-color 0.18s;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top, rgba(248, 250, 252, 0.02), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.2s ease-out;
+      pointer-events: none;
+    }
+    .card:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 22px 70px rgba(15, 23, 42, 0.9);
+      border-color: rgba(248,250,252,0.08);
+    }
+    .card:hover::before { opacity: 1; }
+
+    .announcement-list { list-style: none; padding: 0; margin: 0; }
+    .announcement-list li {
+      background: radial-gradient(circle at top left, rgba(15,23,42,0.8), rgba(15,23,42,0.95));
+      border-radius: 14px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.5rem;
+      border: 1px solid var(--border-soft);
+      font-size: 0.9rem;
+    }
+
+    .contact-label {
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      margin-bottom: 0.2rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border-radius: 0.55rem;
+      border: 1px solid var(--border-soft);
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: rgba(15,23,42,0.9);
+      color: var(--text);
+      margin-bottom: 0.6rem;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(249,115,22,0.5);
+      background: rgba(15,23,42,0.95);
+    }
+    textarea { resize: vertical; }
+
+    .error-text { color: var(--danger); font-size: 0.88rem; margin-top: 0.4rem; }
+    .muted { color: var(--text-soft); font-size: 0.85rem; }
+
+    .table { width: 100%; border-collapse: collapse; font-size: 0.86rem; border-radius: 12px; overflow: hidden; }
+    .table th, .table td {
+      border: 1px solid var(--border-soft);
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+    }
+    .table th {
+      background: radial-gradient(circle at top left, rgba(37,99,235,0.45), rgba(15,23,42,0.95));
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+    .table tr:nth-child(even) td { background: rgba(15,23,42,0.85); }
+    .table tr:nth-child(odd) td { background: rgba(15,23,42,0.97); }
+
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      min-height: calc(100vh - 96px);
+    }
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: radial-gradient(circle at top, rgba(30,64,175,0.9), rgba(15,23,42,1));
+      padding: 1.3rem 0.9rem 1.6rem;
+    }
+    .sidebar-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #c4b5fd;
+      margin-bottom: 0.8rem;
+      padding: 0 0.4rem;
+    }
+    .sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .sidebar-item { border-radius: 999px; overflow: hidden; }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.86rem;
+      color: #cbd5f5;
+      cursor: pointer;
+      position: relative;
+    }
+    .sidebar-link::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(248,250,252,0.02), transparent);
+      opacity: 0;
+      transition: opacity 0.18s ease-out;
+    }
+    .sidebar-item.active .sidebar-link {
+      color: #f9fafb;
+      font-weight: 500;
+    }
+    .sidebar-item.active .sidebar-link::before {
+      opacity: 1;
+      background: radial-gradient(circle at left, rgba(251,113,133,0.35), transparent);
+    }
+    .sidebar-link:hover::before { opacity: 0.5; }
+    .sidebar-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(248,250,252,0.3);
+    }
+    .dashboard-main { padding: 1.6rem 1.8rem 2.4rem; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 0.1rem 0.55rem;
+      font-size: 0.72rem;
+      border: 1px solid rgba(148,163,184,0.6);
+      color: var(--text-soft);
+    }
+    .tag-pill {
+      background: rgba(34,197,94,0.12);
+      border-color: rgba(34,197,94,0.5);
+      color: #bbf7d0;
+    }
+
+    .footer {
+      padding: 1rem 0 1.5rem;
+      border-top: 1px solid var(--border);
+      background: rgba(15,23,42,0.95);
+      margin-top: auto;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .mt-1 { margin-top: 0.85rem; }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+    }
+    .chip {
+      font-size: 0.74rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.5);
+      color: #e5e7eb;
+    }
+
+    @media (max-width: 860px) {
+      .hero-inner { grid-template-columns: minmax(0, 1fr); }
+      .hero { padding-top: 3rem; }
+      .topbar-inner {
+        flex-wrap: wrap;
+        height: auto;
+        padding-top: 0.4rem;
+        padding-bottom: 0.4rem;
+      }
+      .topbar-nav {
+        width: 100%;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+      .dashboard-layout { grid-template-columns: minmax(0, 1fr); }
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0.7rem 0.8rem 1rem;
+      }
+      .sidebar-menu { flex-direction: row; flex-wrap: wrap; }
+    }
+
+    @media (max-width: 540px) {
+      .dashboard-main { padding: 1.2rem 1.1rem 2rem; }
+      .section-header-main { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const SCHOOL_LOGO =
+      "https://via.placeholder.com/140x40.png?text=School+Logo";
+
+    // Demo results (still static)
+    const DEMO_RESULTS = [
+      { studentId: 1, exam: "Term 1", subject: "Maths", marks: 88, max: 100, grade: "A" },
+      { studentId: 1, exam: "Term 1", subject: "Science", marks: 82, max: 100, grade: "A" },
+    ];
+
+    // Fallback default if backend fails first time
+    const DEFAULT_SITE_DATA = {
+      meta: {
+        heroTitle: "Code Non IT",
+        heroSubtitle:
+          "From foundational learning to holistic development, we nurture students to become confident, compassionate and capable citizens.",
+        aboutText:
+          "Code Non IT blends strong academic foundations with co-curricular exposure, so every child can discover their unique strengths and passions in a safe, supportive environment.",
+        stats: { students: 800, staff: 35, years: 25 },
+      },
+      staff: [],
+      gallery: [],
+      announcements: [],
+      documents: [],
+      students: [],
+      parents: [],
+      accounts: [],
+    };
+
+    const TopBar = ({ view, onNavigate, currentUser, onLogout }) => {
+      const isDashboard = ["admin", "student", "parent"].includes(view);
+      return (
+        <header className="topbar">
+          <div className="container topbar-inner">
+            <div className="logo-wrap">
+              <img src={SCHOOL_LOGO} alt="School logo" className="logo-img" />
+              <div>
+                <div className="logo-text-main">Code Non IT</div>
+                <div className="logo-text-sub">Learning • Values • Future</div>
+              </div>
+            </div>
+            <nav className="topbar-nav">
+              {!isDashboard && (
+                <>
+                  <a onClick={() => onNavigate("home")}>Home</a>
+                  <a onClick={() => {
+                    const el = document.getElementById("about-section");
+                    el && el.scrollIntoView({ behavior: "smooth" });
+                  }}>About</a>
+                  <a onClick={() => {
+                    const el = document.getElementById("staff-section");
+                    el && el.scrollIntoView({ behavior: "smooth" });
+                  }}>Staff</a>
+                  <a onClick={() => {
+                    const el = document.getElementById("gallery-section");
+                    el && el.scrollIntoView({ behavior: "smooth" });
+                  }}>Gallery</a>
+                  <a onClick={() => {
+                    const el = document.getElementById("announcements-section");
+                    el && el.scrollIntoView({ behavior: "smooth" });
+                  }}>Announcements</a>
+                  <a onClick={() => {
+                    const el = document.getElementById("contact-section");
+                    el && el.scrollIntoView({ behavior: "smooth" });
+                  }}>Contact</a>
+                </>
+              )}
+
+              {currentUser ? (
+                <>
+                  <span className="badge-role">{currentUser.role.toUpperCase()}</span>
+                  <button className="btn btn-ghost" onClick={onLogout}>Logout</button>
+                </>
+              ) : (
+                <button className="btn btn-outline" onClick={() => onNavigate("login")}>
+                  Login
+                </button>
+              )}
+            </nav>
+          </div>
+        </header>
+      );
+    };
+
+    const AnnouncementTicker = ({ announcements }) => {
+      if (!announcements || announcements.length === 0) return null;
+      return (
+        <div className="ticker-shell">
+          <div className="ticker-inner">
+            {announcements.map((a) => (
+              <div className="ticker-item" key={a.id}>
+                <div className="ticker-dot" />
+                <span>
+                  <strong>{a.title}:</strong> {a.body}
+                </span>
+              </div>
+            ))}
+            {announcements.map((a) => (
+              <div className="ticker-item" key={`dup-${a.id}`}>
+                <div className="ticker-dot" />
+                <span>
+                  <strong>{a.title}:</strong> {a.body}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    const HomeView = ({ siteData }) => {
+      const { meta, staff, gallery, announcements } = siteData;
+      return (
+        <main>
+          <section className="hero">
+            <div className="container hero-inner">
+              <div>
+                <p className="section-eyebrow">Welcome to</p>
+                <h1 className="hero-title">
+                  <span className="hero-highlight">{meta.heroTitle}</span>
+                  <br />
+                  A campus for curious minds.
+                </h1>
+                <p className="hero-sub">{meta.heroSubtitle}</p>
+                <div className="hero-badges">
+                  <span className="pill">CBSE Curriculum</span>
+                  <span className="pill">Smart Classrooms</span>
+                  <span className="pill">Sports &amp; Co-curricular</span>
+                </div>
+                <div style={{ display: "flex", gap: "0.7rem", flexWrap: "wrap" }}>
+                  <a
+                    href="#contact"
+                    className="btn btn-primary"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      const el = document.getElementById("contact-section");
+                      el && el.scrollIntoView({ behavior: "smooth" });
+                    }}
+                  >
+                    Contact Admissions
+                  </a>
+                  <a
+                    href="#announcements"
+                    className="btn btn-ghost"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      const el = document.getElementById("announcements-section");
+                      el && el.scrollIntoView({ behavior: "smooth" });
+                    }}
+                  >
+                    View Notices
+                  </a>
+                </div>
+              </div>
+
+              <aside className="hero-card">
+                <div className="hero-card-title">School Snapshot</div>
+                <p className="muted" style={{ marginBottom: "0.8rem" }}>
+                  A quick look at our growing family and achievements.
+                </p>
+                <div className="hero-stat-row">
+                  <div className="hero-stat">
+                    <h3>{meta.stats.students}+</h3>
+                    <p>Students</p>
+                  </div>
+                  <div className="hero-stat">
+                    <h3>{meta.stats.staff}+</h3>
+                    <p>Teachers</p>
+                  </div>
+                  <div className="hero-stat">
+                    <h3>{meta.stats.years}+</h3>
+                    <p>Years</p>
+                  </div>
+                </div>
+                <div className="chip-row">
+                  <span className="chip">Digital Classrooms</span>
+                  <span className="chip">Olympiad Winners</span>
+                  <span className="chip">Modern Library</span>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <section id="about-section" className="section">
+            <div className="container">
+              <div className="section-header-main">
+                <div>
+                  <p className="section-eyebrow">About</p>
+                  <h2 className="section-title">A place where potential grows.</h2>
+                  <p className="section-sub">{meta.aboutText}</p>
+                </div>
+              </div>
+              <div className="grid-3 mt-1">
+                <div className="card">
+                  <h3>Academic Excellence</h3>
+                  <p className="muted">
+                    Well-structured syllabus, periodic assessments, and experienced
+                    faculty to guide students at every step.
+                  </p>
+                </div>
+                <div className="card">
+                  <h3>Holistic Development</h3>
+                  <p className="muted">
+                    Sports, arts, clubs and events ensure learning continues beyond
+                    the classroom and into real life.
+                  </p>
+                </div>
+                <div className="card">
+                  <h3>Safe Campus</h3>
+                  <p className="muted">
+                    A secure campus with CCTV surveillance, trained staff and a
+                    student-first approach to wellbeing.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="staff-section" className="section section-muted">
+            <div className="container">
+              <div className="section-header-main">
+                <div>
+                  <p className="section-eyebrow">Staff</p>
+                  <h2 className="section-title">Dedicated educators, lifelong mentors.</h2>
+                  <p className="section-sub">
+                    Our faculty combines experience, empathy and innovation to make
+                    every classroom engaging and meaningful.
+                  </p>
+                </div>
+              </div>
+              <div className="grid-3">
+                {staff.map((s) => (
+                  <div className="card" key={s.id}>
+                    <h3>{s.name}</h3>
+                    <p className="muted">{s.designation}</p>
+                  </div>
+                ))}
+                {staff.length === 0 && (
+                  <div className="card">
+                    <p className="muted">No staff configured yet.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section id="gallery-section" className="section">
+            <div className="container">
+              <div className="section-header-main">
+                <div>
+                  <p className="section-eyebrow">Gallery</p>
+                  <h2 className="section-title">Moments from campus life.</h2>
+                  <p className="section-sub">
+                    Annual days, science fairs, sports meets – a glimpse into our
+                    students&apos; vibrant school journey.
+                  </p>
+                </div>
+              </div>
+              <div className="grid-3">
+                {gallery.map((g) => (
+                  <div className="card" key={g.id}>
+                    <img
+                      src={g.img}
+                      alt={g.title}
+                      style={{ width: "100%", borderRadius: "12px", marginBottom: "0.6rem" }}
+                    />
+                    <h3>{g.title}</h3>
+                  </div>
+                ))}
+                {gallery.length === 0 && (
+                  <div className="card">
+                    <p className="muted">No gallery images configured yet.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section id="announcements-section" className="section section-muted">
+            <div className="container">
+              <div className="section-header-main">
+                <div>
+                  <p className="section-eyebrow">Notices</p>
+                  <h2 className="section-title">Latest announcements.</h2>
+                  <p className="section-sub">
+                    Key updates for students and parents – exams, holidays, events
+                    and more.
+                  </p>
+                </div>
+              </div>
+              <ul className="announcement-list">
+                {announcements.map((a) => (
+                  <li key={a.id}>
+                    <strong>{a.title}</strong>
+                    <br />
+                    <span className="muted">{a.body}</span>
+                  </li>
+                ))}
+                {announcements.length === 0 && (
+                  <li>
+                    <span className="muted">No announcements yet.</span>
+                  </li>
+                )}
+              </ul>
+            </div>
+          </section>
+
+          <section id="contact-section" className="section">
+            <div className="container">
+              <div className="section-header-main">
+                <div>
+                  <p className="section-eyebrow">Contact</p>
+                  <h2 className="section-title">Reach out to us.</h2>
+                  <p className="section-sub">
+                    Have questions about admissions, fees or curriculum? We&apos;re
+                    happy to help.
+                  </p>
+                </div>
+              </div>
+              <div className="grid-2 mt-1">
+                <div className="card">
+                  <h3>School Address</h3>
+                  <p className="muted">
+                    Code Non IT,
+                    <br />
+                    Main Road, Your City, Your State – 000000
+                  </p>
+                  <p className="muted">
+                    <strong>Phone:</strong> +91-9876543210
+                    <br />
+                    <strong>Email:</strong> info@abcschool.com
+                  </p>
+                  <p className="muted">
+                    Office hours: Mon–Sat, 9:00 AM to 4:00 PM
+                  </p>
+                </div>
+                <form
+                  className="card"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    alert("Thank you! This is a demo form and does not send email.");
+                  }}
+                >
+                  <h3>Send a message</h3>
+                  <label className="contact-label">Name</label>
+                  <input placeholder="Your name" />
+                  <label className="contact-label">Email</label>
+                  <input type="email" placeholder="you@example.com" />
+                  <label className="contact-label">Message</label>
+                  <textarea rows={4} placeholder="How can we help?" />
+                  <button className="btn btn-primary btn-full mt-1">
+                    Submit
+                  </button>
+                </form>
+              </div>
+            </div>
+          </section>
+        </main>
+      );
+    };
+
+    const LoginView = ({ onLogin, error }) => {
+      const [username, setUsername] = React.useState("");
+      const [password, setPassword] = React.useState("");
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        onLogin(username.trim(), password.trim());
+      };
+
+      return (
+        <main className="section">
+          <div className="container" style={{ display: "flex", justifyContent: "center" }}>
+            <div className="card" style={{ maxWidth: 380, width: "100%" }}>
+              <p className="section-eyebrow">Portal login</p>
+              <h2 className="section-title">Sign in</h2>
+              <p className="muted">
+                Demo accounts (from backend data.json):
+                <br />
+                Admin – <code>admin / admin123</code>
+                <br />
+                Student – <code>student1 / student123</code>
+                <br />
+                Parent – <code>parent1 / parent123</code>
+              </p>
+              <form onSubmit={handleSubmit} className="mt-1">
+                <label className="contact-label">Username</label>
+                <input
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                />
+                <label className="contact-label">Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                {error && <div className="error-text mt-1">{error}</div>}
+                <button type="submit" className="btn btn-primary btn-full mt-1">
+                  Login
+                </button>
+              </form>
+            </div>
+          </div>
+        </main>
+      );
+    };
+
+    const AdminDashboard = ({ siteData, setSiteData }) => {
+      const [activeTab, setActiveTab] = React.useState("overview");
+      const { meta, staff, students, parents, gallery, announcements, documents, accounts } = siteData;
+
+      const updateMeta = (meta) => setSiteData((prev) => ({ ...prev, meta }));
+      const updateStaff = (staff) => setSiteData((prev) => ({ ...prev, staff }));
+      const updateStudents = (students) => setSiteData((prev) => ({ ...prev, students }));
+      const updateParents = (parents) => setSiteData((prev) => ({ ...prev, parents }));
+      const updateGallery = (gallery) => setSiteData((prev) => ({ ...prev, gallery }));
+      const updateAnnouncements = (announcements) => setSiteData((prev) => ({ ...prev, announcements }));
+      const updateDocuments = (documents) => setSiteData((prev) => ({ ...prev, documents }));
+      const updateAccounts = (accounts) => setSiteData((prev) => ({ ...prev, accounts }));
+
+      // homepage form
+      const [heroTitle, setHeroTitle] = React.useState(meta.heroTitle);
+      const [heroSubtitle, setHeroSubtitle] = React.useState(meta.heroSubtitle);
+      const [aboutText, setAboutText] = React.useState(meta.aboutText);
+      const [statStudents, setStatStudents] = React.useState(meta.stats.students);
+      const [statStaff, setStatStaff] = React.useState(meta.stats.staff);
+      const [statYears, setStatYears] = React.useState(meta.stats.years);
+
+      const handleSaveMeta = (e) => {
+        e.preventDefault();
+        updateMeta({
+          heroTitle,
+          heroSubtitle,
+          aboutText,
+          stats: {
+            students: Number(statStudents) || 0,
+            staff: Number(statStaff) || 0,
+            years: Number(statYears) || 0,
+          },
+        });
+        alert("Homepage content updated.");
+      };
+
+      // announcements form
+      const [annTitle, setAnnTitle] = React.useState("");
+      const [annBody, setAnnBody] = React.useState("");
+      const [annRole, setAnnRole] = React.useState("all");
+
+      const handleAddAnnouncement = (e) => {
+        e.preventDefault();
+        const newAnn = {
+          id: Date.now(),
+          title: annTitle,
+          body: annBody,
+          for_role: annRole,
+        };
+        updateAnnouncements([newAnn, ...announcements]);
+        setAnnTitle("");
+        setAnnBody("");
+        setAnnRole("all");
+        alert("Announcement added.");
+      };
+
+      const handleDeleteAnnouncement = (id) => {
+        updateAnnouncements(announcements.filter((a) => a.id !== id));
+      };
+
+      // documents form
+      const [docTitle, setDocTitle] = React.useState("");
+      const [docCategory, setDocCategory] = React.useState("book");
+      const [docClass, setDocClass] = React.useState("");
+      const [docFile, setDocFile] = React.useState("");
+
+      const handleAddDocument = (e) => {
+        e.preventDefault();
+        const newDoc = {
+          id: Date.now(),
+          title: docTitle,
+          category: docCategory,
+          class: docClass,
+          file: docFile,
+        };
+        updateDocuments([...documents, newDoc]);
+        setDocTitle("");
+        setDocCategory("book");
+        setDocClass("");
+        setDocFile("");
+        alert("Document added.");
+      };
+
+      // staff form
+      const [staffName, setStaffName] = React.useState("");
+      const [staffDesig, setStaffDesig] = React.useState("");
+      const [editingStaffId, setEditingStaffId] = React.useState(null);
+
+      const startEditStaff = (s) => {
+        setEditingStaffId(s.id);
+        setStaffName(s.name);
+        setStaffDesig(s.designation);
+      };
+
+      const handleSaveStaff = (e) => {
+        e.preventDefault();
+        if (editingStaffId) {
+          const updated = staff.map((s) =>
+            s.id === editingStaffId
+              ? { ...s, name: staffName, designation: staffDesig }
+              : s
+          );
+          updateStaff(updated);
+        } else {
+          const newStaff = {
+            id: Date.now(),
+            name: staffName,
+            designation: staffDesig,
+          };
+          updateStaff([...staff, newStaff]);
+        }
+        setEditingStaffId(null);
+        setStaffName("");
+        setStaffDesig("");
+      };
+
+      const handleDeleteStaff = (id) => {
+        updateStaff(staff.filter((s) => s.id !== id));
+      };
+
+      // gallery form
+      const [galTitle, setGalTitle] = React.useState("");
+      const [galImg, setGalImg] = React.useState("");
+
+      const handleAddGallery = (e) => {
+        e.preventDefault();
+        const newItem = { id: Date.now(), title: galTitle, img: galImg };
+        updateGallery([...gallery, newItem]);
+        setGalTitle("");
+        setGalImg("");
+        alert("Gallery item added.");
+      };
+
+      const handleDeleteGallery = (id) => {
+        updateGallery(gallery.filter((g) => g.id !== id));
+      };
+
+      // students + parents + accounts
+      const [stuName, setStuName] = React.useState("");
+      const [stuClass, setStuClass] = React.useState("");
+      const [stuSection, setStuSection] = React.useState("");
+      const [stuRoll, setStuRoll] = React.useState("");
+      const [parentName, setParentName] = React.useState("");
+      const [stuUsername, setStuUsername] = React.useState("");
+      const [stuPassword, setStuPassword] = React.useState("");
+      const [parentUsername, setParentUsername] = React.useState("");
+      const [parentPassword, setParentPassword] = React.useState("");
+      const [editingStudentId, setEditingStudentId] = React.useState(null);
+
+      const startEditStudent = (student) => {
+        setEditingStudentId(student.id);
+        setStuName(student.name);
+        setStuClass(student.class);
+        setStuSection(student.section);
+        setStuRoll(student.roll);
+
+        const parent = parents.find((p) => p.childStudentId === student.id);
+        setParentName(parent ? parent.name : "");
+
+        const stuAcc = accounts.find(
+          (a) => a.role === "student" && a.linkedId === student.id
+        );
+        const parAcc =
+          parent &&
+          accounts.find(
+            (a) => a.role === "parent" && a.linkedId === parent.id
+          );
+
+        setStuUsername(stuAcc ? stuAcc.username : "");
+        setStuPassword(stuAcc ? stuAcc.password : "");
+        setParentUsername(parAcc ? parAcc.username : "");
+        setParentPassword(parAcc ? parAcc.password : "");
+      };
+
+      const resetStudentForm = () => {
+        setEditingStudentId(null);
+        setStuName("");
+        setStuClass("");
+        setStuSection("");
+        setStuRoll("");
+        setParentName("");
+        setStuUsername("");
+        setStuPassword("");
+        setParentUsername("");
+        setParentPassword("");
+      };
+
+      const handleSaveStudent = (e) => {
+        e.preventDefault();
+        if (!stuUsername || !stuPassword || !parentUsername || !parentPassword) {
+          alert("Please enter login credentials for both student and parent.");
+          return;
+        }
+
+        let newStudents = [...students];
+        let newParents = [...parents];
+        let newAccounts = [...accounts];
+        let studentId;
+
+        if (editingStudentId) {
+          newStudents = newStudents.map((s) =>
+            s.id === editingStudentId
+              ? { ...s, name: stuName, class: stuClass, section: stuSection, roll: stuRoll }
+              : s
+          );
+          studentId = editingStudentId;
+
+          let parent = newParents.find((p) => p.childStudentId === studentId);
+          if (parent) {
+            parent.name = parentName || parent.name;
+          } else {
+            parent = {
+              id: Date.now(),
+              name: parentName || "Parent of " + stuName,
+              childStudentId: studentId,
+            };
+            newParents.push(parent);
+          }
+
+          const stuAccIndex = newAccounts.findIndex(
+            (a) => a.role === "student" && a.linkedId === studentId
+          );
+          if (stuAccIndex > -1) {
+            newAccounts[stuAccIndex] = {
+              ...newAccounts[stuAccIndex],
+              username: stuUsername,
+              password: stuPassword,
+            };
+          } else {
+            newAccounts.push({
+              id: Date.now() + 1,
+              username: stuUsername,
+              password: stuPassword,
+              role: "student",
+              linkedId: studentId,
+            });
+          }
+
+          const parentId = parent.id;
+          const parAccIndex = newAccounts.findIndex(
+            (a) => a.role === "parent" && a.linkedId === parentId
+          );
+          if (parAccIndex > -1) {
+            newAccounts[parAccIndex] = {
+              ...newAccounts[parAccIndex],
+              username: parentUsername,
+              password: parentPassword,
+            };
+          } else {
+            newAccounts.push({
+              id: Date.now() + 2,
+              username: parentUsername,
+              password: parentPassword,
+              role: "parent",
+              linkedId: parentId,
+            });
+          }
+        } else {
+          studentId = Date.now();
+          const newStudent = {
+            id: studentId,
+            name: stuName,
+            class: stuClass,
+            section: stuSection,
+            roll: stuRoll,
+          };
+          newStudents.push(newStudent);
+
+          const parentId = Date.now() + 1;
+          const newParent = {
+            id: parentId,
+            name: parentName || "Parent of " + stuName,
+            childStudentId: studentId,
+          };
+          newParents.push(newParent);
+
+          newAccounts.push(
+            {
+              id: Date.now() + 2,
+              username: stuUsername,
+              password: stuPassword,
+              role: "student",
+              linkedId: studentId,
+            },
+            {
+              id: Date.now() + 3,
+              username: parentUsername,
+              password: parentPassword,
+              role: "parent",
+              linkedId: parentId,
+            }
+          );
+        }
+
+        updateStudents(newStudents);
+        updateParents(newParents);
+        updateAccounts(newAccounts);
+        alert("Student, parent & login credentials saved.");
+        resetStudentForm();
+      };
+
+      const handleDeleteStudent = (id) => {
+        const student = students.find((s) => s.id === id);
+        if (!student) return;
+
+        const remainingStudents = students.filter((s) => s.id !== id);
+        const removedParents = parents.filter((p) => p.childStudentId === id);
+        const remainingParents = parents.filter((p) => p.childStudentId !== id);
+        const removedParentIds = removedParents.map((p) => p.id);
+        const remainingAccounts = accounts.filter((a) => {
+          if (a.role === "student" && a.linkedId === id) return false;
+          if (a.role === "parent" && removedParentIds.includes(a.linkedId))
+            return false;
+          return true;
+        });
+
+        updateStudents(remainingStudents);
+        updateParents(remainingParents);
+        updateAccounts(remainingAccounts);
+        if (editingStudentId === id) {
+          resetStudentForm();
+        }
+      };
+
+      const studentCount = students.length;
+      const staffCount = staff.length;
+      const docCount = documents.length;
+      const galleryCount = gallery.length;
+
+      return (
+        <div className="dashboard-layout">
+          <aside className="sidebar">
+            <div className="sidebar-title">Admin Menu</div>
+            <ul className="sidebar-menu">
+              {[
+                "overview",
+                "homepage",
+                "announcements",
+                "documents",
+                "staff",
+                "gallery",
+                "students",
+              ].map((tab) => (
+                <li
+                  key={tab}
+                  className={
+                    "sidebar-item " + (activeTab === tab ? "active" : "")
+                  }
+                >
+                  <div
+                    className="sidebar-link"
+                    onClick={() => setActiveTab(tab)}
+                  >
+                    <div className="sidebar-dot" />
+                    <span>
+                      {tab === "overview" && "Overview"}
+                      {tab === "homepage" && "Homepage Content"}
+                      {tab === "announcements" && "Announcements"}
+                      {tab === "documents" && "Documents"}
+                      {tab === "staff" && "Staff"}
+                      {tab === "gallery" && "Gallery"}
+                      {tab === "students" && "Students & Logins"}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </aside>
+
+          <main className="dashboard-main">
+            {activeTab === "overview" && (
+              <section>
+                <p className="section-eyebrow">Admin</p>
+                <h2 className="section-title">Dashboard overview</h2>
+                <p className="section-sub">
+                  Snapshot of all editable content. Use the menu to update home
+                  page, staff, students, gallery, documents and announcements.
+                </p>
+                <div className="grid-3 mt-1">
+                  <div className="card">
+                    <h3>Students</h3>
+                    <h2>{studentCount}</h2>
+                    <p className="muted">
+                      Configured in the system (used for student &amp; parent logins).
+                    </p>
+                  </div>
+                  <div className="card">
+                    <h3>Staff</h3>
+                    <h2>{staffCount}</h2>
+                    <p className="muted">Shown on the public Staff section.</p>
+                  </div>
+                  <div className="card">
+                    <h3>Documents</h3>
+                    <h2>{docCount}</h2>
+                    <p className="muted">
+                      Downloads visible to students and parents.
+                    </p>
+                  </div>
+                </div>
+                <div className="grid-3 mt-1">
+                  <div className="card">
+                    <h3>Gallery items</h3>
+                    <h2>{galleryCount}</h2>
+                    <p className="muted">
+                      Events and campus photos on the public Gallery.
+                    </p>
+                  </div>
+                  <div className="card">
+                    <h3>Announcements</h3>
+                    <h2>{announcements.length}</h2>
+                    <p className="muted">
+                      Displayed on homepage, ticker and dashboards.
+                    </p>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {activeTab === "homepage" && (
+              <section>
+                <p className="section-eyebrow">Admin · Homepage</p>
+                <h2 className="section-title">Edit homepage content</h2>
+                <p className="section-sub">
+                  Update the hero section text, about section and stats shown on
+                  the main website.
+                </p>
+                <div className="card mt-1">
+                  <form onSubmit={handleSaveMeta}>
+                    <label className="contact-label">Hero Title</label>
+                    <input
+                      value={heroTitle}
+                      onChange={(e) => setHeroTitle(e.target.value)}
+                    />
+                    <label className="contact-label">Hero Subtitle</label>
+                    <textarea
+                      rows={2}
+                      value={heroSubtitle}
+                      onChange={(e) => setHeroSubtitle(e.target.value)}
+                    />
+                    <label className="contact-label">About Text</label>
+                    <textarea
+                      rows={3}
+                      value={aboutText}
+                      onChange={(e) => setAboutText(e.target.value)}
+                    />
+                    <div className="grid-3 mt-1">
+                      <div>
+                        <label className="contact-label">Students Count</label>
+                        <input
+                          type="number"
+                          value={statStudents}
+                          onChange={(e) => setStatStudents(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label className="contact-label">Staff Count</label>
+                        <input
+                          type="number"
+                          value={statStaff}
+                          onChange={(e) => setStatStaff(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label className="contact-label">Years of Excellence</label>
+                        <input
+                          type="number"
+                          value={statYears}
+                          onChange={(e) => setStatYears(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <button className="btn btn-primary mt-1">
+                      Save Homepage Content
+                    </button>
+                  </form>
+                </div>
+              </section>
+            )}
+
+            {activeTab === "announcements" && (
+              <section>
+                <div className="section-header-main">
+                  <div>
+                    <p className="section-eyebrow">Admin · Notices</p>
+                    <h2 className="section-title">Manage announcements</h2>
+                    <p className="section-sub">
+                      Post updates for students and parents. They appear on the
+                      homepage, ticker and dashboards.
+                    </p>
+                  </div>
+                </div>
+                <div className="grid-2 mt-1">
+                  <div className="card">
+                    <h3>Add announcement</h3>
+                    <form onSubmit={handleAddAnnouncement}>
+                      <label className="contact-label">Title</label>
+                      <input
+                        value={annTitle}
+                        onChange={(e) => setAnnTitle(e.target.value)}
+                        required
+                      />
+                      <label className="contact-label">Message</label>
+                      <textarea
+                        rows={3}
+                        value={annBody}
+                        onChange={(e) => setAnnBody(e.target.value)}
+                        required
+                      />
+                      <label className="contact-label">Visible to</label>
+                      <select
+                        value={annRole}
+                        onChange={(e) => setAnnRole(e.target.value)}
+                      >
+                        <option value="all">Everyone</option>
+                        <option value="student">Students only</option>
+                        <option value="parent">Parents only</option>
+                      </select>
+                      <button className="btn btn-primary btn-full mt-1">
+                        Add Announcement
+                      </button>
+                    </form>
+                  </div>
+                  <div className="card">
+                    <h3>Existing announcements</h3>
+                    <ul className="announcement-list mt-1">
+                      {announcements.map((a) => (
+                        <li key={a.id}>
+                          <strong>{a.title}</strong>{" "}
+                          <span className="tag">
+                            {a.for_role === "all" ? "All" : a.for_role}
+                          </span>
+                          <br />
+                          <span className="muted">{a.body}</span>
+                          <div
+                            style={{
+                              marginTop: "0.3rem",
+                              display: "flex",
+                              justifyContent: "flex-end",
+                            }}
+                          >
+                            <button
+                              className="btn btn-ghost"
+                              style={{ fontSize: "0.75rem", padding: "0.2rem 0.6rem" }}
+                              type="button"
+                              onClick={() => handleDeleteAnnouncement(a.id)}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                      {announcements.length === 0 && (
+                        <li>
+                          <span className="muted">No announcements yet.</span>
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {activeTab === "documents" && (
+              <section>
+                <div className="section-header-main">
+                  <div>
+                    <p className="section-eyebrow">Admin · Library</p>
+                    <h2 className="section-title">Documents &amp; resources</h2>
+                    <p className="section-sub">
+                      Add books, previous papers, projects, attendance sheets and
+                      holiday lists. Students/parents see these in Downloads.
+                    </p>
+                  </div>
+                </div>
+                <div className="card mt-1">
+                  <form onSubmit={handleAddDocument}>
+                    <div className="grid-3">
+                      <div>
+                        <label className="contact-label">Title</label>
+                        <input
+                          value={docTitle}
+                          onChange={(e) => setDocTitle(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="contact-label">Category</label>
+                        <select
+                          value={docCategory}
+                          onChange={(e) => setDocCategory(e.target.value)}
+                        >
+                          <option value="book">Book</option>
+                          <option value="paper">Previous Paper</option>
+                          <option value="project">Project</option>
+                          <option value="attendance">Attendance Sheet</option>
+                          <option value="holiday_list">Holiday List</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="contact-label">Class (optional)</label>
+                        <input
+                          value={docClass}
+                          onChange={(e) => setDocClass(e.target.value)}
+                          placeholder="e.g. 10 or 9A"
+                        />
+                      </div>
+                    </div>
+                    <label className="contact-label mt-1">
+                      File name (demo, no actual upload)
+                    </label>
+                    <input
+                      value={docFile}
+                      onChange={(e) => setDocFile(e.target.value)}
+                      placeholder="e.g. maths-book.pdf"
+                      required
+                    />
+                    <button className="btn btn-primary mt-1" type="submit">
+                      Save Document
+                    </button>
+                    <p className="muted mt-1">
+                      For real deployment, connect this to backend file storage.
+                    </p>
+                  </form>
+                  <table className="table mt-1">
+                    <thead>
+                      <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Class</th>
+                        <th>File</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {documents.map((d) => (
+                        <tr key={d.id}>
+                          <td>{d.title}</td>
+                          <td>{d.category}</td>
+                          <td>{d.class || "-"}</td>
+                          <td>{d.file}</td>
+                        </tr>
+                      ))}
+                      {documents.length === 0 && (
+                        <tr>
+                          <td colSpan={4}>
+                            <span className="muted">No documents yet.</span>
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+
+            {activeTab === "staff" && (
+              <section>
+                <p className="section-eyebrow">Admin · Staff</p>
+                <h2 className="section-title">Manage staff list</h2>
+                <p className="section-sub">
+                  The staff list here appears on the public Staff section.
+                </p>
+                <div className="grid-2 mt-1">
+                  <div className="card">
+                    <h3>{editingStaffId ? "Edit staff member" : "Add staff member"}</h3>
+                    <form onSubmit={handleSaveStaff}>
+                      <label className="contact-label">Name</label>
+                      <input
+                        value={staffName}
+                        onChange={(e) => setStaffName(e.target.value)}
+                        required
+                      />
+                      <label className="contact-label">Designation</label>
+                      <input
+                        value={staffDesig}
+                        onChange={(e) => setStaffDesig(e.target.value)}
+                        required
+                      />
+                      <button className="btn btn-primary btn-full mt-1">
+                        {editingStaffId ? "Update Staff" : "Add Staff"}
+                      </button>
+                    </form>
+                    {editingStaffId && (
+                      <button
+                        className="btn btn-ghost mt-1"
+                        type="button"
+                        onClick={() => {
+                          setEditingStaffId(null);
+                          setStaffName("");
+                          setStaffDesig("");
+                        }}
+                      >
+                        Cancel edit
+                      </button>
+                    )}
+                  </div>
+                  <div className="card">
+                    <h3>Staff list</h3>
+                    <table className="table mt-1">
+                      <thead>
+                        <tr>
+                          <th>Name</th>
+                          <th>Designation</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {staff.map((s) => (
+                          <tr key={s.id}>
+                            <td>{s.name}</td>
+                            <td>{s.designation}</td>
+                            <td>
+                              <button
+                                className="btn btn-ghost"
+                                style={{ fontSize: "0.75rem", padding: "0.2rem 0.6rem" }}
+                                type="button"
+                                onClick={() => startEditStaff(s)}
+                              >
+                                Edit
+                              </button>{" "}
+                              <button
+                                className="btn btn-ghost"
+                                style={{ fontSize: "0.75rem", padding: "0.2rem 0.6rem" }}
+                                type="button"
+                                onClick={() => handleDeleteStaff(s.id)}
+                              >
+                                Delete
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                        {staff.length === 0 && (
+                          <tr>
+                            <td colSpan={3}>
+                              <span className="muted">No staff added yet.</span>
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {activeTab === "gallery" && (
+              <section>
+                <p className="section-eyebrow">Admin · Gallery</p>
+                <h2 className="section-title">Manage gallery</h2>
+                <p className="section-sub">
+                  Add or remove images that are displayed in the public Gallery
+                  section. Use direct image URLs for now.
+                </p>
+                <div className="grid-2 mt-1">
+                  <div className="card">
+                    <h3>Add gallery item</h3>
+                    <form onSubmit={handleAddGallery}>
+                      <label className="contact-label">Title</label>
+                      <input
+                        value={galTitle}
+                        onChange={(e) => setGalTitle(e.target.value)}
+                        required
+                      />
+                      <label className="contact-label">Image URL</label>
+                      <input
+                        value={galImg}
+                        onChange={(e) => setGalImg(e.target.value)}
+                        placeholder="https://..."
+                        required
+                      />
+                      <button className="btn btn-primary btn-full mt-1">
+                        Add to Gallery
+                      </button>
+                    </form>
+                  </div>
+                  <div className="card">
+                    <h3>Current gallery</h3>
+                    <table className="table mt-1">
+                      <thead>
+                        <tr>
+                          <th>Preview</th>
+                          <th>Title</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {gallery.map((g) => (
+                          <tr key={g.id}>
+                            <td>
+                              <img
+                                src={g.img}
+                                alt={g.title}
+                                style={{ width: "80px", borderRadius: "8px" }}
+                              />
+                            </td>
+                            <td>{g.title}</td>
+                            <td>
+                              <button
+                                className="btn btn-ghost"
+                                style={{ fontSize: "0.75rem", padding: "0.2rem 0.6rem" }}
+                                type="button"
+                                onClick={() => handleDeleteGallery(g.id)}
+                              >
+                                Delete
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                        {gallery.length === 0 && (
+                          <tr>
+                            <td colSpan={3}>
+                              <span className="muted">No gallery items yet.</span>
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {activeTab === "students" && (
+              <section>
+                <p className="section-eyebrow">Admin · Students & Logins</p>
+                <h2 className="section-title">Manage students &amp; login credentials</h2>
+                <p className="section-sub">
+                  Add/edit students, their linked parent and login credentials.
+                  Deleting a student also removes the parent & accounts.
+                </p>
+                <div className="grid-2 mt-1">
+                  <div className="card">
+                    <h3>{editingStudentId ? "Edit student & logins" : "Add new student"}</h3>
+                    <form onSubmit={handleSaveStudent}>
+                      <label className="contact-label">Student Name</label>
+                      <input
+                        value={stuName}
+                        onChange={(e) => setStuName(e.target.value)}
+                        required
+                      />
+                      <label className="contact-label">Class</label>
+                      <input
+                        value={stuClass}
+                        onChange={(e) => setStuClass(e.target.value)}
+                        required
+                      />
+                      <label className="contact-label">Section</label>
+                      <input
+                        value={stuSection}
+                        onChange={(e) => setStuSection(e.target.value)}
+                        required
+                      />
+                      <label className="contact-label">Roll No.</label>
+                      <input
+                        value={stuRoll}
+                        onChange={(e) => setStuRoll(e.target.value)}
+                        required
+                      />
+
+                      <label className="contact-label mt-1">Parent Name</label>
+                      <input
+                        value={parentName}
+                        onChange={(e) => setParentName(e.target.value)}
+                        placeholder="Father/Mother/Guardian name"
+                      />
+
+                      <hr style={{ border: "none", borderTop: "1px solid #1e293b", margin: "0.75rem 0" }} />
+
+                      <h4 style={{ marginBottom: "0.3rem" }}>Student Login</h4>
+                      <label className="contact-label">Student Username</label>
+                      <input
+                        value={stuUsername}
+                        onChange={(e) => setStuUsername(e.target.value)}
+                        required
+                      />
+                      <label className="contact-label">Student Password</label>
+                      <input
+                        type="text"
+                        value={stuPassword}
+                        onChange={(e) => setStuPassword(e.target.value)}
+                        required
+                      />
+
+                      <h4 style={{ marginBottom: "0.3rem", marginTop: "0.75rem" }}>
+                        Parent Login
+                      </h4>
+                      <label className="contact-label">Parent Username</label>
+                      <input
+                        value={parentUsername}
+                        onChange={(e) => setParentUsername(e.target.value)}
+                        required
+                      />
+                      <label className="contact-label">Parent Password</label>
+                      <input
+                        type="text"
+                        value={parentPassword}
+                        onChange={(e) => setParentPassword(e.target.value)}
+                        required
+                      />
+
+                      <button className="btn btn-primary btn-full mt-1">
+                        {editingStudentId ? "Update Student & Logins" : "Add Student & Logins"}
+                      </button>
+                    </form>
+                    {editingStudentId && (
+                      <button
+                        className="btn btn-ghost mt-1"
+                        type="button"
+                        onClick={resetStudentForm}
+                      >
+                        Cancel edit
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="card">
+                    <h3>Student list</h3>
+                    <table className="table mt-1">
+                      <thead>
+                        <tr>
+                          <th>Name</th>
+                          <th>Class</th>
+                          <th>Roll</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {students.map((s) => {
+                          const stuAcc = accounts.find(
+                            (a) => a.role === "student" && a.linkedId === s.id
+                          );
+                          const parentObj = parents.find(
+                            (p) => p.childStudentId === s.id
+                          );
+                          const parAcc =
+                            parentObj &&
+                            accounts.find(
+                              (a) =>
+                                a.role === "parent" && a.linkedId === parentObj.id
+                            );
+
+                          return (
+                            <tr key={s.id}>
+                              <td>{s.name}</td>
+                              <td>
+                                {s.class} {s.section}
+                              </td>
+                              <td>{s.roll}</td>
+                              <td>
+                                <button
+                                  className="btn btn-ghost"
+                                  style={{
+                                    fontSize: "0.75rem",
+                                    padding: "0.2rem 0.6rem",
+                                  }}
+                                  type="button"
+                                  onClick={() => startEditStudent(s)}
+                                >
+                                  Edit
+                                </button>{" "}
+                                <button
+                                  className="btn btn-ghost"
+                                  style={{
+                                    fontSize: "0.75rem",
+                                    padding: "0.2rem 0.6rem",
+                                  }}
+                                  type="button"
+                                  onClick={() => handleDeleteStudent(s.id)}
+                                >
+                                  Delete
+                                </button>
+                                <div className="muted" style={{ marginTop: "0.25rem" }}>
+                                  <small>
+                                    Stu: {stuAcc ? stuAcc.username : "-"} · Par:{" "}
+                                    {parAcc ? parAcc.username : "-"}
+                                  </small>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                        {students.length === 0 && (
+                          <tr>
+                            <td colSpan={4}>
+                              <span className="muted">No students added yet.</span>
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+            )}
+          </main>
+        </div>
+      );
+    };
+
+    const StudentDashboard = ({ siteData, currentUser }) => {
+      const [activeTab, setActiveTab] = React.useState("overview");
+      const student = siteData.students.find(
+        (s) => s.id === currentUser.linkedId
+      );
+      if (!student) {
+        return (
+          <div className="dashboard-layout">
+            <main className="dashboard-main">
+              <p className="error-text">
+                Student data not found for this account.
+              </p>
+            </main>
+          </div>
+        );
+      }
+      const announcements = siteData.announcements.filter(
+        (a) => a.for_role === "all" || a.for_role === "student"
+      );
+      const documents = siteData.documents.filter(
+        (d) => !d.class || d.class === student.class
+      );
+      const results = DEMO_RESULTS.filter((r) => r.studentId === student.id);
+
+      return (
+        <div className="dashboard-layout">
+          <aside className="sidebar">
+            <div className="sidebar-title">Student Menu</div>
+            <ul className="sidebar-menu">
+              {["overview", "downloads", "results"].map((tab) => (
+                <li
+                  key={tab}
+                  className={
+                    "sidebar-item " + (activeTab === tab ? "active" : "")
+                  }
+                >
+                  <div
+                    className="sidebar-link"
+                    onClick={() => setActiveTab(tab)}
+                  >
+                    <div className="sidebar-dot" />
+                    <span>
+                      {tab === "overview" && "Overview"}
+                      {tab === "downloads" && "Downloads"}
+                      {tab === "results" && "Results"}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </aside>
+          <main className="dashboard-main">
+            {activeTab === "overview" && (
+              <section>
+                <p className="section-eyebrow">Student</p>
+                <h2 className="section-title">Hi, {student.name}</h2>
+                <p className="section-sub">
+                  Class {student.class} – Section {student.section} · Roll{" "}
+                  {student.roll}
+                </p>
+                <div className="card mt-1">
+                  <h3>Announcements for you</h3>
+                  <ul className="announcement-list mt-1">
+                    {announcements.map((a) => (
+                      <li key={a.id}>
+                        <strong>{a.title}</strong>
+                        <br />
+                        <span className="muted">{a.body}</span>
+                      </li>
+                    ))}
+                    {announcements.length === 0 && (
+                      <li>
+                        <span className="muted">No announcements right now.</span>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              </section>
+            )}
+            {activeTab === "downloads" && (
+              <section>
+                <p className="section-eyebrow">Resources</p>
+                <h2 className="section-title">Downloads for your class</h2>
+                <p className="section-sub">
+                  Access e-books, previous year papers, projects, attendance
+                  sheets and holiday lists.
+                </p>
+                <table className="table mt-1">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Category</th>
+                      <th>Class</th>
+                      <th>Download</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {documents.map((d) => (
+                      <tr key={d.id}>
+                        <td>{d.title}</td>
+                        <td>{d.category}</td>
+                        <td>{d.class || "-"}</td>
+                        <td>
+                          <a href="#" onClick={(e) => e.preventDefault()}>
+                            Download
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                    {documents.length === 0 && (
+                      <tr>
+                        <td colSpan={4}>
+                          <span className="muted">
+                            No documents uploaded for your class yet.
+                          </span>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </section>
+            )}
+            {activeTab === "results" && (
+              <section>
+                <p className="section-eyebrow">Academics</p>
+                <h2 className="section-title">Your results (demo)</h2>
+                <p className="section-sub">
+                  Marks and grades shown here are sample data. For real schools,
+                  this would be connected to the exam system.
+                </p>
+                <table className="table mt-1">
+                  <thead>
+                    <tr>
+                      <th>Exam</th>
+                      <th>Subject</th>
+                      <th>Marks</th>
+                      <th>Grade</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {results.map((r, idx) => (
+                      <tr key={idx}>
+                        <td>{r.exam}</td>
+                        <td>{r.subject}</td>
+                        <td>
+                          {r.marks}/{r.max}
+                        </td>
+                        <td>{r.grade}</td>
+                      </tr>
+                    ))}
+                    {results.length === 0 && (
+                      <tr>
+                        <td colSpan={4}>
+                          <span className="muted">No results yet.</span>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </section>
+            )}
+          </main>
+        </div>
+      );
+    };
+
+    const ParentDashboard = ({ siteData, currentUser }) => {
+      const [activeTab, setActiveTab] = React.useState("child");
+      const parent = siteData.parents.find(
+        (p) => p.id === currentUser.linkedId
+      );
+      const child =
+        parent &&
+        siteData.students.find((s) => s.id === parent.childStudentId);
+
+      if (!parent || !child) {
+        return (
+          <div className="dashboard-layout">
+            <main className="dashboard-main">
+              <p className="error-text">
+                Parent or child data not found for this account.
+              </p>
+            </main>
+          </div>
+        );
+      }
+
+      const announcements = siteData.announcements.filter(
+        (a) => a.for_role === "all" || a.for_role === "parent"
+      );
+      const results = DEMO_RESULTS.filter((r) => r.studentId === child.id);
+
+      return (
+        <div className="dashboard-layout">
+          <aside className="sidebar">
+            <div className="sidebar-title">Parent Menu</div>
+            <ul className="sidebar-menu">
+              {["child", "announcements", "results"].map((tab) => (
+                <li
+                  key={tab}
+                  className={
+                    "sidebar-item " + (activeTab === tab ? "active" : "")
+                  }
+                >
+                  <div
+                    className="sidebar-link"
+                    onClick={() => setActiveTab(tab)}
+                  >
+                    <div className="sidebar-dot" />
+                    <span>
+                      {tab === "child" && "Child Profile"}
+                      {tab === "announcements" && "Announcements"}
+                      {tab === "results" && "Results"}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </aside>
+          <main className="dashboard-main">
+            {activeTab === "child" && (
+              <section>
+                <p className="section-eyebrow">Parent</p>
+                <h2 className="section-title">Welcome, {parent.name}</h2>
+                <p className="section-sub">
+                  Track your child&apos;s progress and stay updated with school
+                  communication.
+                </p>
+                <div className="card mt-1">
+                  <h3>Child information</h3>
+                  <p className="muted">
+                    <strong>Name:</strong> {child.name}
+                    <br />
+                    <strong>Class:</strong> {child.class} {child.section}
+                    <br />
+                    <strong>Roll No:</strong> {child.roll}
+                  </p>
+                  <span className="tag tag-pill">Linked Child Account</span>
+                </div>
+              </section>
+            )}
+            {activeTab === "announcements" && (
+              <section>
+                <p className="section-eyebrow">Notices</p>
+                <h2 className="section-title">Announcements for parents</h2>
+                <p className="section-sub">
+                  PTM details, exam schedules, fees and general updates.
+                </p>
+                <ul className="announcement-list mt-1">
+                  {announcements.map((a) => (
+                    <li key={a.id}>
+                      <strong>{a.title}</strong>
+                      <br />
+                      <span className="muted">{a.body}</span>
+                    </li>
+                  ))}
+                  {announcements.length === 0 && (
+                    <li>
+                      <span className="muted">No announcements right now.</span>
+                    </li>
+                  )}
+                </ul>
+              </section>
+            )}
+            {activeTab === "results" && (
+              <section>
+                <p className="section-eyebrow">Academics</p>
+                <h2 className="section-title">Child&apos;s results (demo)</h2>
+                <p className="section-sub">
+                  Sample data for demonstration purposes. Real marks would come
+                  from the school&apos;s exam system.
+                </p>
+                <table className="table mt-1">
+                  <thead>
+                    <tr>
+                      <th>Exam</th>
+                      <th>Subject</th>
+                      <th>Marks</th>
+                      <th>Grade</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {results.map((r, idx) => (
+                      <tr key={idx}>
+                        <td>{r.exam}</td>
+                        <td>{r.subject}</td>
+                        <td>
+                          {r.marks}/{r.max}
+                        </td>
+                        <td>{r.grade}</td>
+                      </tr>
+                    ))}
+                    {results.length === 0 && (
+                      <tr>
+                        <td colSpan={4}>
+                          <span className="muted">No results yet.</span>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </section>
+            )}
+          </main>
+        </div>
+      );
+    };
+
+    const App = () => {
+      const [view, setView] = React.useState("home");
+      const [currentUser, setCurrentUser] = React.useState(null);
+      const [loginError, setLoginError] = React.useState("");
+      const [siteData, setSiteData] = React.useState(null);
+      const [loading, setLoading] = React.useState(true);
+
+      // Load data from backend on first render
+      React.useEffect(() => {
+        const load = async () => {
+          try {
+            const res = await fetch("/api/data");
+            const data = await res.json();
+            setSiteData(data);
+          } catch (e) {
+            console.error("Failed to load from backend, using defaults", e);
+            setSiteData(DEFAULT_SITE_DATA);
+          } finally {
+            setLoading(false);
+          }
+        };
+        load();
+      }, []);
+
+      // Save data to backend whenever siteData changes
+      React.useEffect(() => {
+        if (!siteData) return;
+        fetch("/api/data", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(siteData),
+        }).catch((e) => console.error("Failed to save data:", e));
+      }, [siteData]);
+
+      const handleNavigate = (v) => {
+        setView(v);
+        setLoginError("");
+      };
+
+      const handleLogin = async (username, password) => {
+        try {
+          const res = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+          const data = await res.json();
+          if (!data.success) {
+            setLoginError("Invalid username or password");
+            return;
+          }
+          setCurrentUser(data.user);
+          setLoginError("");
+          if (data.user.role === "admin") setView("admin");
+          if (data.user.role === "student") setView("student");
+          if (data.user.role === "parent") setView("parent");
+        } catch (e) {
+          console.error(e);
+          setLoginError("Server error. Check if backend is running.");
+        }
+      };
+
+      const handleLogout = () => {
+        setCurrentUser(null);
+        setView("login");
+      };
+
+      if (loading || !siteData) {
+        return (
+          <div className="app-root">
+            <TopBar
+              view="home"
+              currentUser={currentUser}
+              onNavigate={() => {}}
+              onLogout={handleLogout}
+            />
+            <div style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              minHeight: "60vh"
+            }}>
+              <p className="muted">Loading school data...</p>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="app-root">
+          <TopBar
+            view={view}
+            currentUser={currentUser}
+            onNavigate={handleNavigate}
+            onLogout={handleLogout}
+          />
+          <AnnouncementTicker announcements={siteData.announcements} />
+
+          {view === "home" && <HomeView siteData={siteData} />}
+          {view === "login" && (
+            <LoginView onLogin={handleLogin} error={loginError} />
+          )}
+          {view === "admin" &&
+            currentUser &&
+            currentUser.role === "admin" && (
+              <AdminDashboard siteData={siteData} setSiteData={setSiteData} />
+            )}
+          {view === "student" &&
+            currentUser &&
+            currentUser.role === "student" && (
+              <StudentDashboard siteData={siteData} currentUser={currentUser} />
+            )}
+          {view === "parent" &&
+            currentUser &&
+            currentUser.role === "parent" && (
+              <ParentDashboard siteData={siteData} currentUser={currentUser} />
+            )}
+
+          <footer className="footer">
+            <div className="container footer-inner">
+              <span>
+                © {new Date().getFullYear()} Code Non IT – All rights
+                reserved.
+              </span>
+              <span>Designed &amp; developed by You</span>
+            </div>
+          </footer>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
